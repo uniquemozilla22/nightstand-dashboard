@@ -85,7 +85,7 @@ export function SmartHomeCard({
   const lights = devices.filter((device): device is LightDevice => device.kind === 'light');
   const plugs = devices.filter((device) => device.kind === 'plug');
   return (
-    <section className="panel" aria-labelledby="home-heading">
+    <section className="panel panel-home" aria-labelledby="home-heading">
       <header className="panel-head">
         <h2 id="home-heading">Smart home {demo ? <DemoTag /> : null}</h2>
       </header>

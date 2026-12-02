@@ -19,6 +19,13 @@ export type Settings = {
   haToken: string;
   showDemoDevices: boolean;
   manualDevices: ManualDevice[];
+  feedOwner: string;
+  feedRepo: string;
+  feedPath: string;
+  /** Fine-grained GitHub token. Stays in localStorage and is never committed. */
+  feedToken: string;
+  /** Load public/sample-feed.json instead of GitHub. Labeled as demo data. */
+  feedUseSample: boolean;
 };
 
 export const TIME_ZONES = [
@@ -57,6 +64,11 @@ export const DEFAULT_SETTINGS: Settings = {
   haToken: '',
   showDemoDevices: true,
   manualDevices: [],
+  feedOwner: 'uniquemozilla22',
+  feedRepo: 'nightstand-feed',
+  feedPath: 'feed.json',
+  feedToken: '',
+  feedUseSample: false,
 };
 
 const KINDS = new Set<DeviceKind>(['phone', 'laptop', 'tablet', 'watch', 'other']);
@@ -96,7 +108,11 @@ export function sanitizeSettings(value: Partial<Settings> | null | undefined): S
   if (!Number.isFinite(dimAfterSec)) dimAfterSec = DEFAULT_SETTINGS.dimAfterSec;
   dimAfterSec = Math.max(0, Math.min(3600, Math.round(dimAfterSec)));
   const token = typeof input.haToken === 'string' ? input.haToken.replace(/^Bearer\s+/i, '').trim().slice(0, 512) : '';
+  const feedToken = typeof input.feedToken === 'string' ? input.feedToken.replace(/^Bearer\s+/i, '').trim().slice(0, 512) : '';
   const icsText = typeof input.icsText === 'string' ? input.icsText.slice(0, 400_000) : '';
+  const feedOwner = typeof input.feedOwner === 'string' && input.feedOwner.trim() ? input.feedOwner.trim().slice(0, 80) : DEFAULT_SETTINGS.feedOwner;
+  const feedRepo = typeof input.feedRepo === 'string' && input.feedRepo.trim() ? input.feedRepo.trim().slice(0, 120) : DEFAULT_SETTINGS.feedRepo;
+  const feedPath = typeof input.feedPath === 'string' && input.feedPath.trim() ? input.feedPath.trim().slice(0, 200) : DEFAULT_SETTINGS.feedPath;
   return {
     timeZone,
     tempUnit,
@@ -109,6 +125,11 @@ export function sanitizeSettings(value: Partial<Settings> | null | undefined): S
     haToken: token,
     showDemoDevices: input.showDemoDevices !== false,
     manualDevices: sanitizeManual(input.manualDevices),
+    feedOwner,
+    feedRepo,
+    feedPath,
+    feedToken,
+    feedUseSample: input.feedUseSample === true,
   };
 }
 
