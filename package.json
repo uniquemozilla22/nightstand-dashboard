@@ -1,0 +1,32 @@
+{
+  "name": "nightstand-dashboard",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A bedside dashboard: clock, weather, alarms, tomorrow's calendar, devices, and smart home controls.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uniquemozilla22/nightstand-dashboard.git"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
