@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-02T13:52:00-05:00",
+  "agent": {
+    "name": "Developer",
+    "now": [
+      {
+        "title": "Nightstand activity board",
+        "status": "Building the live feed panel",
+        "since": "2026-12-02T13:20:00-05:00"
+      }
+    ],
+    "next": [
+      {
+        "title": "Check the 4:00 focus block",
+        "status": "Queued"
+      },
+      {
+        "title": "Sketch tomorrow’s standup notes",
+        "status": "Queued"
+      }
+    ],
+    "recent": [
+      {
+        "title": "Home Assistant lights",
+        "status": "Done",
+        "at": "2026-12-02T12:40:00-05:00"
+      },
+      {
+        "title": "Open-Meteo weather",
+        "status": "Done",
+        "at": "2026-12-02T11:15:00-05:00"
+      },
+      {
+        "title": "Bedside alarms",
+        "status": "Done",
+        "at": "2026-12-01T21:10:00-05:00"
+      }
+    ]
+  },
+  "calendar": [
+    {
+      "title": "Focus block",
+      "start": "2026-12-02T16:00:00-05:00",
+      "end": "2026-12-02T17:30:00-05:00",
+      "all_day": false,
+      "location": "Home"
+    },
+    {
+      "title": "Dinner",
+      "start": "2026-12-02T19:00:00-05:00",
+      "end": "2026-12-02T20:00:00-05:00",
+      "all_day": false,
+      "location": "Home"
+    },
+    {
+      "title": "Team standup",
+      "start": "2026-12-03T09:00:00-05:00",
+      "end": "2026-12-03T09:15:00-05:00",
+      "all_day": false,
+      "location": "Video call"
+    },
+    {
+      "title": "Farmers market",
+      "start": "2026-12-05",
+      "end": "2026-12-05",
+      "all_day": true,
+      "location": "Union Square"
+    }
+  ]
+}

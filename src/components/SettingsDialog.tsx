@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { previewAlarm } from '../lib/audio';
+import { cleanFeedPath, cleanFeedSlug } from '../lib/feed';
 import { normalizeHttpUrl } from '../lib/http';
 import { DIM_OPTIONS, TIME_ZONES, type Settings, type SmartHomeMode, type TempUnit, type Tint } from '../lib/settings';
 import { probeHomeAssistant } from '../providers/smarthome';
@@ -41,6 +42,13 @@ export function SettingsDialog({
   const [deviceBattery, setDeviceBattery] = useState(80);
   const [deviceCharging, setDeviceCharging] = useState(false);
   const [deviceOnline, setDeviceOnline] = useState(true);
+  const [feedOwner, setFeedOwner] = useState(settings.feedOwner);
+  const [feedRepo, setFeedRepo] = useState(settings.feedRepo);
+  const [feedPath, setFeedPath] = useState(settings.feedPath);
+  const [feedToken, setFeedToken] = useState(settings.feedToken);
+  const [showFeedToken, setShowFeedToken] = useState(false);
+  const [feedNote, setFeedNote] = useState<string | null>(null);
+  const [feedOk, setFeedOk] = useState(false);
 
   useEffect(() => {
     setIcsUrl(settings.icsUrl);
@@ -51,6 +59,13 @@ export function SettingsDialog({
     setHaUrl(settings.haBaseUrl);
     setHaToken(settings.haToken);
   }, [settings.haBaseUrl, settings.haToken]);
+
+  useEffect(() => {
+    setFeedOwner(settings.feedOwner);
+    setFeedRepo(settings.feedRepo);
+    setFeedPath(settings.feedPath);
+    setFeedToken(settings.feedToken);
+  }, [settings.feedOwner, settings.feedRepo, settings.feedPath, settings.feedToken]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -157,6 +172,89 @@ export function SettingsDialog({
           <button type="button" className="btn btn-ghost" onClick={() => void previewAlarm()}>
             Test alarm sound
           </button>
+        </section>
+
+        <section className="settings-section">
+          <h3>Assistant feed</h3>
+          <p className="hint">
+            Reads a private feed.json from GitHub every minute. The token stays in this browser and is sent only to api.github.com. Use a fine-grained token whose repository access is only nightstand-feed, with Contents set to Read-only.
+          </p>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={settings.feedUseSample}
+              onChange={(event) => onUpdate({ feedUseSample: event.target.checked })}
+            />
+            <span>Preview the bundled sample (demo data, no token)</span>
+          </label>
+          <div className="split">
+            <label className="field">
+              <span className="field-label">Owner</span>
+              <input value={feedOwner} onChange={(event) => setFeedOwner(event.target.value)} autoComplete="off" spellCheck={false} />
+            </label>
+            <label className="field">
+              <span className="field-label">Repository</span>
+              <input value={feedRepo} onChange={(event) => setFeedRepo(event.target.value)} autoComplete="off" spellCheck={false} />
+            </label>
+          </div>
+          <label className="field">
+            <span className="field-label">Path</span>
+            <input value={feedPath} onChange={(event) => setFeedPath(event.target.value)} autoComplete="off" spellCheck={false} />
+          </label>
+          <label className="field">
+            <span className="field-label">Fine-grained token</span>
+            <input
+              type={showFeedToken ? 'text' : 'password'}
+              value={feedToken}
+              onChange={(event) => setFeedToken(event.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </label>
+          <button type="button" className="text-btn" onClick={() => setShowFeedToken((value) => !value)}>
+            {showFeedToken ? 'Hide token' : 'Show token'}
+          </button>
+          {feedNote ? <p className={feedOk ? 'probe ok' : 'probe bad'}>{feedNote}</p> : null}
+          <div className="form-actions">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                try {
+                  const owner = cleanFeedSlug(feedOwner, 'Owner');
+                  const repo = cleanFeedSlug(feedRepo, 'Repository');
+                  const path = cleanFeedPath(feedPath);
+                  const token = feedToken.replace(/^Bearer\s+/i, '').trim();
+                  onUpdate({ feedOwner: owner, feedRepo: repo, feedPath: path, feedToken: token });
+                  setFeedOwner(owner);
+                  setFeedRepo(repo);
+                  setFeedPath(path);
+                  setFeedToken(token);
+                  setFeedOk(true);
+                  setFeedNote(token ? 'Saved on this device.' : 'Saved. Add a token to read the private repo.');
+                } catch (error) {
+                  setFeedOk(false);
+                  setFeedNote(error instanceof Error ? error.message : 'Check those fields.');
+                }
+              }}
+            >
+              Save feed
+            </button>
+            {settings.feedToken ? (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  setFeedToken('');
+                  onUpdate({ feedToken: '' });
+                  setFeedOk(true);
+                  setFeedNote('Token removed from this browser.');
+                }}
+              >
+                Remove token
+              </button>
+            ) : null}
+          </div>
         </section>
 
         <section className="settings-section">
@@ -418,7 +516,7 @@ export function SettingsDialog({
 
         <section className="settings-section">
           <h3>This browser</h3>
-          <p className="hint">Erasing removes alarms, the calendar link, manual devices, the Home Assistant token, and demo-home toggles.</p>
+          <p className="hint">Erasing removes alarms, the calendar link, manual devices, the Home Assistant token, the GitHub feed token, and demo-home toggles.</p>
           {confirmErase ? (
             <div className="form-actions">
               <button type="button" className="btn btn-ghost" onClick={() => setConfirmErase(false)}>

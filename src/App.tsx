@@ -3,6 +3,7 @@ import { SettingsProvider, useSettings } from './context/SettingsContext';
 import { unlockAudio } from './lib/audio';
 import { useAlarms } from './hooks/useAlarms';
 import { useCalendar } from './hooks/useCalendar';
+import { useFeed } from './hooks/useFeed';
 import { useDevices } from './hooks/useDevices';
 import { useIdleDim } from './hooks/useIdleDim';
 import { useNow } from './hooks/useNow';
@@ -13,6 +14,7 @@ import { AlarmCard } from './components/AlarmCard';
 import { AlarmOverlay } from './components/AlarmOverlay';
 import { CalendarCard } from './components/CalendarCard';
 import { ClockBlock } from './components/ClockBlock';
+import { DeveloperCard } from './components/DeveloperCard';
 import { DevicesCard } from './components/DevicesCard';
 import { IconMoon, IconSettings } from './components/Icons';
 import { SettingsDialog } from './components/SettingsDialog';
@@ -44,6 +46,7 @@ function Dashboard() {
   const weather = useWeather(settings.timeZone, settings.tempUnit);
   const alarms = useAlarms(now, settings.timeZone);
   const calendar = useCalendar(now, settings.timeZone, settings.icsUrl, settings.icsText);
+  const feed = useFeed(settings, now, settings.timeZone);
   const devices = useDevices(settings.showDemoDevices, settings.manualDevices);
   const home = useSmartHome({
     mode: settings.smartHomeMode,
@@ -106,10 +109,13 @@ function Dashboard() {
       </header>
       <main className="board">
         <PanelBoundary>
-          <WeatherCard state={weather} onRetry={weather.retry} />
+          <DeveloperCard feed={feed} timeZone={settings.timeZone} />
         </PanelBoundary>
         <PanelBoundary>
-          <CalendarCard calendar={calendar} timeZone={settings.timeZone} />
+          <CalendarCard calendar={calendar} timeZone={settings.timeZone} feed={feed} />
+        </PanelBoundary>
+        <PanelBoundary>
+          <WeatherCard state={weather} onRetry={weather.retry} />
         </PanelBoundary>
         <PanelBoundary>
           <DevicesCard devices={devices} />

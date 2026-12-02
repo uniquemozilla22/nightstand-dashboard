@@ -1,6 +1,6 @@
 # Nightstand
 
-A dark, full-screen bedside dashboard for a tablet, an old phone, or a browser left open next to the bed. It shows a large clock, live weather, alarms, tomorrow’s calendar, device battery and reachability, and lights and smart plugs.
+A dark, full-screen bedside dashboard for a tablet, an old phone, or a browser left open next to the bed. It shows a large clock, live weather, alarms, what the assistant Developer is doing, the next calendar events, device battery and reachability, and lights and smart plugs.
 
 The clock defaults to **America/New_York**. Weather, alarms, and “tomorrow” all follow the timezone you pick in settings.
 
@@ -32,7 +32,8 @@ No API key is required for the weather.
 | Clock | Live time and date in the selected timezone (Eastern Time by default). |
 | Weather | Live conditions and a short forecast from [Open-Meteo](https://open-meteo.com/). The browser’s location is used when you allow it; otherwise it falls back to New York City and says so. |
 | Alarms | Empty until you add one. Stored in `localStorage`. They ring only while this page is open. |
-| Tomorrow | A **sample schedule labeled Demo data**, until you add a calendar. |
+| Developer | Quiet until you connect the assistant feed. A bundled sample can stand in, labeled **Demo**. |
+| Coming up | With the feed connected, the next events from `feed.json`, with a countdown. Otherwise tomorrow’s calendar: a **sample schedule labeled Demo data**, until you add an ICS link. |
 | Devices | This browser’s online/offline state and, in Chromium, its battery. Other rows are **demo data** until you add your own. |
 | Smart home | A **demo home** (lamp, sconce, hall light, charger, humidifier). Toggles stay in this browser. |
 
@@ -47,6 +48,49 @@ Tap **Add**, set a time, and choose days (or **Once**). One-time alarms turn the
 While the page is open and in the foreground, a due alarm opens a full-screen prompt with **Snooze 9 min** and **Dismiss**, and plays a chime through the Web Audio API. Browsers block sound until you have tapped the page once; the hint at the bottom is that tap. Mobile browsers usually suspend audio in the background, so leave Nightstand visible on the bedside device.
 
 Alarms survive reloads. Snooze does too.
+
+## Assistant feed
+
+Settings → Assistant feed polls a private `feed.json` every 60 seconds and shows what Developer is doing, plus the next calendar events. The file’s `updated_at` is shown as “updated X min ago”. If that timestamp is more than 45 minutes old, the panel is marked **Stale**.
+
+The token is stored only in `localStorage` and is sent only to `api.github.com`. It is never written into this repository.
+
+Create a fine-grained personal access token:
+
+1. GitHub → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. **Repository access**: Only select repositories → `uniquemozilla22/nightstand-feed`.
+3. **Permissions**: Repository permissions → **Contents: Read-only**. Leave every other permission at No access.
+4. In Nightstand, set owner `uniquemozilla22`, repository `nightstand-feed`, path `feed.json`, paste the token, and choose **Save feed**.
+
+The browser calls:
+
+```http
+GET https://api.github.com/repos/uniquemozilla22/nightstand-feed/contents/feed.json
+Accept: application/vnd.github.raw+json
+Authorization: Bearer <token>
+```
+
+A 401 or 403 means the token was rejected. A 404 means the file or repository isn’t visible to that token. If GitHub can’t be reached, the last good copy stays on screen and the error is shown.
+
+Turn on **Preview the bundled sample** to load `/sample-feed.json` with no token. That data is labeled **Demo**. While a feed is connected, the calendar panel uses `feed.calendar` (today’s remaining events, then later days) instead of the ICS schedule. With no feed, the ICS or sample schedule is unchanged.
+
+`feed.json` is schema 1. Extra fields are ignored, and missing lists are treated as empty. Times are America/New_York. All-day events use `YYYY-MM-DD`.
+
+```json
+{
+  "schema": 1,
+  "updated_at": "2026-12-02T13:52:00-05:00",
+  "agent": {
+    "name": "Developer",
+    "now": [{ "title": "Nightstand activity board", "status": "Building", "since": "2026-12-02T13:20:00-05:00" }],
+    "next": [{ "title": "Check the 4:00 focus block", "status": "Queued" }],
+    "recent": [{ "title": "Open-Meteo weather", "status": "Done", "at": "2026-12-02T11:15:00-05:00" }]
+  },
+  "calendar": [
+    { "title": "Focus block", "start": "2026-12-02T16:00:00-05:00", "end": "2026-12-02T17:30:00-05:00", "all_day": false, "location": "Home" }
+  ]
+}
+```
 
 ## Calendar
 
@@ -108,12 +152,13 @@ Nothing is uploaded by the app itself. The browser contacts:
 - Open-Meteo for the forecast
 - BigDataCloud for a city name when geolocation succeeds (if that lookup fails, weather still loads and the place reads “Your location”)
 - a calendar URL, only if you set one
+- `api.github.com`, only if you save a feed token (the sample preview stays on this origin)
 - your Home Assistant URL, only if you connect it
 
 Settings, alarms, manual devices, and the demo-home state stay in `localStorage` under keys prefixed with `nightstand.`.
 
 ## Project layout
 
-- `src/lib` — time zones, alarms, ICS parsing, weather, sound
+- `src/lib` — time zones, alarms, the assistant feed, ICS parsing, weather, sound
 - `src/providers` — calendar, device, and smart-home adapters
 - `src/components` — the nightstand panels and settings
